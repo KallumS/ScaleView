@@ -20,7 +20,7 @@ permissions:
 jobs:
   macos:
     name: macOS plugins
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
 
@@ -33,7 +33,7 @@ jobs:
         run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build build --target ScaleView_VST3 ScaleView_AU ScaleView_CLAP ScaleViewTests ScaleViewProcessorTests
+        run: cmake --build build --target ScaleView_VST3 ScaleView_AU ScaleView_CLAP ScaleViewTests ScaleViewHeldNotesTests ScaleViewProcessorTests
 
       - name: Tests
         run: ctest --test-dir build --output-on-failure

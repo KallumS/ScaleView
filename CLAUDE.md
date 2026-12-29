@@ -40,7 +40,7 @@ ctest --test-dir build --output-on-failure
   can sign anything.
 - **The Mac plugins are built on CI** (`.github/workflows/build.yml`, from
   October 2026): every push builds the VST3, AU and CLAP universal on
-  `macos-14`, runs both test binaries, checks the AU's main type is `'aumf'`,
+  `macos-15`, runs every test binary, checks the AU's main type is `'aumf'`,
   ad-hoc signs each bundle, runs Apple's `auval` on the AU, and uploads
   `ScaleView-macOS.zip` with `docs/INSTALL-MAC.txt` inside. A `v*` tag also
   makes a Release. After pushing, check the run (GitHub MCP `actions_list` /
