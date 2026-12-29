@@ -119,6 +119,74 @@ int main()
     processor.prepareToPlay (48000.0, 512);
     check (processor.getHeldNotes().empty(), "prepareToPlay drops stuck notes");
 
+    // The sustain pedal and channels, through the real processor (the rest of
+    // their cases are in TestHeldNotes.cpp).
+    {
+        juce::MidiBuffer pedalled;
+        pedalled.addEvent (juce::MidiMessage::controllerEvent (1, 64, 127), 0);
+        for (const int note : { 60, 64, 67 }) pedalled.addEvent (juce::MidiMessage::noteOn (1, note, (juce::uint8) 100), 1);
+        for (const int note : { 60, 64, 67 }) pedalled.addEvent (juce::MidiMessage::noteOff (1, note), 2);
+        const auto left = run (pedalled);
+        check (chordNow() == "C", "a chord the pedal is holding is still named: " + chordNow());
+        check (left.getNumEvents() == 7, "and the pedal is passed on");
+
+        juce::MidiBuffer lift;
+        lift.addEvent (juce::MidiMessage::controllerEvent (1, 64, 0), 0);
+        run (lift);
+        check (processor.getHeldNotes().empty(), "until the pedal lifts");
+
+        juce::MidiBuffer two;
+        two.addEvent (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100), 0);
+        two.addEvent (juce::MidiMessage::noteOn (2, 60, (juce::uint8) 100), 0);
+        two.addEvent (juce::MidiMessage::noteOff (1, 60), 1);
+        run (two);
+        check (processor.getHeldNotes() == std::vector<int> ({ 60 }), "one channel letting go leaves the other's note");
+        processor.prepareToPlay (48000.0, 512);
+
+        // The transport stopping mid-pedal.
+        struct Head final : juce::AudioPlayHead
+        {
+            bool playing = true;
+            juce::Optional<PositionInfo> getPosition() const override
+            {
+                PositionInfo info;
+                info.setIsPlaying (playing);
+                return info;
+            }
+        } head;
+        processor.setPlayHead (&head);
+        run (pedalled);
+        check (chordNow() == "C", "played from a clip, the same");
+        head.playing = false;
+        run ({});
+        check (processor.getHeldNotes().empty(), "a pedal the transport stopped on is let go");
+        processor.setPlayHead (nullptr);
+        processor.prepareToPlay (48000.0, 512);
+    }
+
+    // The name waits for the notes to settle; the rings don't.
+    {
+        processor.setScale (-1, -1);
+        ScaleViewEditor window (processor);
+        window.setSize (400, 200);
+        double now = 1.0e9;   // any clock will do, as long as it only goes on
+        juce::StringArray seen;
+        auto wait = [&] (int ms)
+        {
+            for (int t = 0; t < ms; t += 5)
+            {
+                window.look (now += 5.0);
+                if (window.getChordLabel() != seen[seen.size() - 1]) seen.add (window.getChordLabel());
+            }
+        };
+        wait (20);
+        for (const int note : { 60, 64, 67, 71 }) { run (noteOn (note)); wait (15); }
+        check (window.getChordLabel().isEmpty(), "a chord still being put down has no name yet");
+        wait (100);
+        check (seen.joinIntoString (",") == "Cmaj7", "and only the chord that was meant is ever shown: " + seen.joinIntoString (","));
+        processor.prepareToPlay (48000.0, 512);
+    }
+
     // The full MIDI range, including the top and bottom of the two masks.
     for (const int note : { 0, 63, 64, 127 })
     {

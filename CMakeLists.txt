@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(ScaleView VERSION 1.1.0 LANGUAGES C CXX)
+project(ScaleView VERSION 1.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -27,6 +27,10 @@ if(SCALEVIEW_BUILD_TESTS)
     add_executable(ScaleViewTests Tests/TestScaleModel.cpp)
     target_link_libraries(ScaleViewTests PRIVATE ScaleViewModel)
     add_test(NAME ScaleModel COMMAND ScaleViewTests)
+
+    add_executable(ScaleViewHeldNotesTests Tests/TestHeldNotes.cpp)
+    target_link_libraries(ScaleViewHeldNotesTests PRIVATE ScaleViewModel)
+    add_test(NAME HeldNotes COMMAND ScaleViewHeldNotesTests)
 endif()
 
 if(NOT SCALEVIEW_BUILD_PLUGIN)

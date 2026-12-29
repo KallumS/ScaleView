@@ -306,6 +306,23 @@ int main()
         check (keyFor ("D", "Minor (Natural)"), { 53, 57, 62 }, "Dmin/F",
                "an undoubled root is still inverted");
 
+        /*  A draw that nothing else settles goes to the root nearest above the
+            key's own, so a chord and its key moved together keep the same
+            reading; and a short scale's 3rd and 5th are its own by letter, not
+            the third and fifth notes in its list (ScaleView Pro's decisions
+            0015 and 0016). */
+        std::printf ("a draw follows the key, and a short scale's degrees are its own:\n");
+        check (keyFor ("C", "Major"), { 51, 53, 57, 59 }, "F7b5/D#", "a dead draw, F7b5 or B7b5");
+        check (keyFor ("Db", "Major"), { 52, 54, 58, 60 }, "Gb7b5/E", "the same chord in the next key up, was C7b5/E");
+        check (keyFor ("C", "Major Pentatonic"), { 59, 62, 67, 79 }, "G", "its fifth is G, the fourth note of five");
+        check (keyFor ("C", "Major Pentatonic"), { 60, 64, 69, 81 }, "Amin/C", "and A is its sixth");
+        check (keyFor ("C", "Minor Pentatonic"), { 55, 58, 63, 75 }, "Eb", "its third is Eb");
+        check (keyFor ("C", "Minor Pentatonic"), { 57, 60, 65, 77 }, "F/A", "and F its fourth");
+        check (keyFor ("C", "Major Blues"), { 55, 59, 64, 76 }, "Emin", "its third is E");
+        check (keyFor ("C", "Major Blues"), { 55, 58, 63, 75 }, "Eb/G", "Eb is the blue note beside it");
+        check (keyFor ("C", "Minor Blues"), { 59, 62, 67, 79 }, "G", "its fifth is G, not the flat fifth");
+        check (keyFor ("C", "Minor Blues"), { 57, 60, 65, 77 }, "F/A", "and F its fourth");
+
         // Roots follow the key, as the scale names do.
         std::printf ("chords spelled for the key:\n");
         check (keyFor ("Gb", "Major"), { 54, 58, 61 }, "Gb", "not F#");

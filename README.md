@@ -54,11 +54,18 @@ dominants read as themselves: `C7b5#9`, `C7b5b9`, and `Caug7b9` for C7#5b9.
 
 The selected scale only breaks a draw: at equal cost a root that is a scale
 degree wins, then a reading whose notes sit in the scale, then a reading that
-needs no slash - C D G Bb over C is `C7sus2`, not `GminAdd11/C`. A chord from outside
+needs no slash - C D G Bb over C is `C7sus2`, not `GminAdd11/C` - then the
+first root counting up from the key's own, so a chord reads the same way in
+every key. A chord from outside
 the key is still named for what it is, never filtered out. With no scale
 selected the naming quietly assumes C major, so it never goes silent - nothing
 lights up and no label names a key, and choosing C Major explicitly gives
 identical names.
+
+The chord follows what is **sounding**: while the sustain pedal is down, notes
+let go stay ringed and named until it lifts. Channels are kept apart, so two
+parts can share a note. The name waits a twentieth of a second for fingers to
+land, so a chord is not misnamed on the way down; the rings appear at once.
 
 Measured against the whole of music21's core corpus - 3,194 files,
 363,963 sonorities of three or more pitch classes - the printed symbol accounts
@@ -216,9 +223,11 @@ colours. It is built with the plugin and run by the same `ctest`.
 | | |
 | --- | --- |
 | `Source/ScaleModel.h` | The scales, the roots, the spelling engine and the chord reader. No JUCE, no host. |
+| `Source/HeldNotes.h` | Which notes are sounding - channels, the sustain pedal - and when a chord has settled. No JUCE, no host. |
 | `Source/PluginProcessor.*` | Audio and MIDI passthrough, held-note tracking, and the selection, saved with the project |
 | `Source/PluginEditor.*` | The icon and its two menus |
 | `Tests/TestScaleModel.cpp` | The musical core's tests - scales, spelling, chords |
+| `Tests/TestHeldNotes.cpp` | Channels, the pedal, panics and settling |
 | `Tests/TestProcessorMidi.cpp` | The MIDI path, plugin state, and the editor's drawing |
 
 ## Differences from the ReaScript
