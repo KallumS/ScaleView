@@ -15,6 +15,7 @@ audio and MIDI through untouched and exists to be looked at.
 | `Source/PluginProcessor.*` | Passthrough, note tracking, state |
 | `Source/PluginEditor.*` | The icon, its two menus, the 60Hz look |
 | `Tests/TestScaleModel.cpp` | The musical core. No JUCE. |
+| `Tests/TestChordCases.cpp` | Pro's `tests/chord_cases.tsv`, copied byte for byte: port a naming change, then copy the file. No JUCE. |
 | `Tests/TestProcessorMidi.cpp` | The MIDI path, state round trip, editor paint. Needs JUCE. |
 
 ## Working in this repo

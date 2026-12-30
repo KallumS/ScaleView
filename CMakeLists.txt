@@ -31,6 +31,11 @@ if(SCALEVIEW_BUILD_TESTS)
     add_executable(ScaleViewHeldNotesTests Tests/TestHeldNotes.cpp)
     target_link_libraries(ScaleViewHeldNotesTests PRIVATE ScaleViewModel)
     add_test(NAME HeldNotes COMMAND ScaleViewHeldNotesTests)
+
+    add_executable(ScaleViewChordCaseTests Tests/TestChordCases.cpp)
+    target_link_libraries(ScaleViewChordCaseTests PRIVATE ScaleViewModel)
+    target_compile_definitions(ScaleViewChordCaseTests PRIVATE SCALEVIEW_CHORD_CASES="${CMAKE_CURRENT_SOURCE_DIR}/Tests/chord_cases.tsv")
+    add_test(NAME ChordCases COMMAND ScaleViewChordCaseTests)
 endif()
 
 if(NOT SCALEVIEW_BUILD_PLUGIN)

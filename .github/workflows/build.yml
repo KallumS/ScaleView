@@ -33,7 +33,7 @@ jobs:
         run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build build --target ScaleView_VST3 ScaleView_AU ScaleView_CLAP ScaleViewTests ScaleViewHeldNotesTests ScaleViewProcessorTests
+        run: cmake --build build --target ScaleView_VST3 ScaleView_AU ScaleView_CLAP ScaleViewTests ScaleViewHeldNotesTests ScaleViewChordCaseTests ScaleViewProcessorTests
 
       - name: Tests
         run: ctest --test-dir build --output-on-failure

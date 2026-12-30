@@ -227,6 +227,7 @@ colours. It is built with the plugin and run by the same `ctest`.
 | `Source/PluginProcessor.*` | Audio and MIDI passthrough, held-note tracking, and the selection, saved with the project |
 | `Source/PluginEditor.*` | The icon and its two menus |
 | `Tests/TestScaleModel.cpp` | The musical core's tests - scales, spelling, chords |
+| `Tests/TestChordCases.cpp` | 5,504 names shared with ScaleView Pro, in `chord_cases.tsv` |
 | `Tests/TestHeldNotes.cpp` | Channels, the pedal, panics and settling |
 | `Tests/TestProcessorMidi.cpp` | The MIDI path, plugin state, and the editor's drawing |
 
