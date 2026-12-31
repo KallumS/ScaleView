@@ -11,9 +11,11 @@ audio and MIDI through untouched and exists to be looked at.
 | | |
 | --- | --- |
 | `Source/ScaleModel.h` | Scales, roots, the spelling engine and chord naming. **No JUCE, no host** - keep it that way, it is what makes the musical core testable in seconds. |
-| `Source/PluginProcessor.*` | Passthrough, held-note tracking, state |
-| `Source/PluginEditor.*` | The icon, its two menus, the 30Hz poll |
+| `Source/HeldNotes.h` | What is sounding (channels, the sustain pedal) and when a chord has settled. **No JUCE, no host**; Kalibre's built-in ScaleView uses the same file. |
+| `Source/PluginProcessor.*` | Passthrough, note tracking, state |
+| `Source/PluginEditor.*` | The icon, its two menus, the 60Hz look |
 | `Tests/TestScaleModel.cpp` | The musical core. No JUCE. |
+| `Tests/TestChordCases.cpp` | Pro's `tests/chord_cases.tsv`, copied byte for byte: port a naming change, then copy the file. No JUCE. |
 | `Tests/TestProcessorMidi.cpp` | The MIDI path, state round trip, editor paint. Needs JUCE. |
 
 ## Working in this repo
@@ -39,7 +41,7 @@ ctest --test-dir build --output-on-failure
   can sign anything.
 - **The Mac plugins are built on CI** (`.github/workflows/build.yml`, from
   October 2026): every push builds the VST3, AU and CLAP universal on
-  `macos-14`, runs both test binaries, checks the AU's main type is `'aumf'`,
+  `macos-15`, runs every test binary, checks the AU's main type is `'aumf'`,
   ad-hoc signs each bundle, runs Apple's `auval` on the AU, and uploads
   `ScaleView-macOS.zip` with `docs/INSTALL-MAC.txt` inside. A `v*` tag also
   makes a Release. After pushing, check the run (GitHub MCP `actions_list` /
@@ -64,10 +66,16 @@ ctest --test-dir build --output-on-failure
   note that overriding only the float `processBlock` hides the double one:
   both are implemented here through one `passThrough` template, which also
   means 64-bit hosts work.
-- **Audio thread rules.** `processBlock` must not allocate or lock. Held notes
-  are two `std::atomic<uint64>` masks (notes 0-63 and 64-127) written there and
-  read by the editor, which polls at 30Hz and only repaints when they change.
+- **Audio thread rules.** `processBlock` must not allocate or lock. `HeldNotes`
+  keeps each channel's keys and pedal in plain arrays only it touches, and
+  publishes what is sounding as two `std::atomic<uint64>` masks (notes 0-63 and
+  64-127) the editor reads, looking at 60Hz and repainting only on a change.
   Do not replace this with a callback from the audio thread.
+- **The name waits, the rings don't.** `ChordSettle` names a chord once its
+  notes have been still 50 ms, or 150 ms after they began to change. The tests
+  pass their own time to `ScaleViewEditor::look`.
+- **The pedals lift when the transport stops**, and on a panic: a clip cut short
+  may never send its pedal-up, and a pedal stuck down would keep every note.
 - **MIDI is read and passed on, never consumed** - the buffer is left alone so
   the plugin is transparent in a chain.
 - **Plugin state is stored by name, not index** (`"Gb"`, `"Major"`, `"Teal"`),
@@ -136,6 +144,12 @@ case, run both, `diff`:
   every one- to seven-note voicing on every bass, plain and with the bass or
   the top note doubled, in no key and seven keys: 427,776 names,
   byte-identical; the copy with the dictionary differs on 25,824 of them.
+- **December 2026: Pro's 0015 and 0016** - a draw nothing else settles goes to
+  the first root up from the key's own, not from C, and a scale's 3rd and 5th
+  are found by letter, so they are right in the five-note scales. Diffed
+  against Pro over 53,484 voicings, plain and with the bass or top note
+  doubled, in no key and eleven keys, four of them on five- and six-note
+  scales: 641,808 names, byte-identical. No name moved in C major or no key.
 - **The four naming changes from the Scaler comparison** (dim9, two-note chords
   named by their third, the minor sixth against the half-diminished, and a
   third beating a shape with none): 82,478 voicings in six keys, **every

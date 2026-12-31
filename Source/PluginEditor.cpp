@@ -61,8 +61,11 @@ ScaleViewEditor::ScaleViewEditor (ScaleViewProcessor& p)
     const auto size = processor.getEditorSize();
     setSize (size.x, size.y);
 
-    refreshChord();
-    startTimerHz (30);
+    lastHeldMask = processor.getHeldMask();
+    settle.settleAt (lastHeldMask);   // notes already sounding are named at once
+    ringNotes (lastHeldMask);
+    nameChord();
+    startTimerHz (60);
 }
 
 ScaleViewEditor::~ScaleViewEditor()
@@ -73,15 +76,17 @@ ScaleViewEditor::~ScaleViewEditor()
 }
 
 //==============================================================================
-void ScaleViewEditor::refreshChord()
+void ScaleViewEditor::ringNotes (const ScaleViewProcessor::HeldMask& mask)
 {
-    const auto notes = processor.getHeldNotes();
-
     heldClasses = {};
-    for (const int note : notes)
+    for (const int note : ScaleViewProcessor::notesIn (mask))
         heldClasses[static_cast<size_t> (note % 12)] = true;
+}
 
-    chordLabel = juce::String (scaleview::chordName (notes, processor.getKey()));
+void ScaleViewEditor::nameChord()
+{
+    chordLabel = juce::String (scaleview::chordName (ScaleViewProcessor::notesIn (settle.settled()),
+                                                     processor.getKey()));
     updateAccessibleTitle();
 }
 
@@ -108,12 +113,24 @@ std::unique_ptr<juce::AccessibilityHandler> ScaleViewEditor::createAccessibility
 
 void ScaleViewEditor::timerCallback()
 {
-    const auto mask = processor.getHeldMask();
-    if (mask == lastHeldMask) return;
+    look (juce::Time::getMillisecondCounterHiRes());
+}
 
-    lastHeldMask = mask;
-    refreshChord();
-    repaint();
+void ScaleViewEditor::look (double nowMs)
+{
+    const auto mask = processor.getHeldMask();
+    const bool notesChanged = mask != lastHeldMask;
+
+    if (notesChanged)
+    {
+        lastHeldMask = mask;
+        ringNotes (mask);
+    }
+
+    const bool nameChanged = settle.look (mask, nowMs);
+    if (nameChanged) nameChord();
+
+    if (notesChanged || nameChanged) repaint();
 }
 
 //==============================================================================

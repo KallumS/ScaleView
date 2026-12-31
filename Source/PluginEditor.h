@@ -42,6 +42,13 @@ public:
                                   const juce::StringArray& wanted);
     const juce::String& getFace() const noexcept { return face; }
 
+    /*  See what is sounding at this moment, in milliseconds. A note's ring
+        comes and goes at once; the chord's name waits for the notes to settle
+        (HeldNotes.h). Repaints only when something changed. The timer calls
+        it; public so the tests can keep the time. */
+    void look (double nowMs);
+    const juce::String& getChordLabel() const noexcept { return chordLabel; }
+
     /*  The menus are JUCE's own drawing, not the system's, so they take the
         house colours: a surface a step lighter than the icon (#2A2F37) with a
         #3A404A edge and no stripes, words 7:1 and up. */
@@ -58,16 +65,15 @@ public:
 private:
     void changeListenerCallback (juce::ChangeBroadcaster*) override
     {
-        refreshChord();   // the chord is spelled for the key, so it changes with it
+        nameChord();   // the chord is spelled for the key, so it changes with it
         repaint();
     }
 
     /*  The audio thread cannot tell the editor anything safely, so the editor
-        watches instead: 30 times a second, see whether the held notes have
-        changed, and only then rename the chord and repaint.
-    */
+        watches instead, 60 times a second. */
     void timerCallback() override;
-    void refreshChord();
+    void ringNotes (const ScaleViewProcessor::HeldMask&);
+    void nameChord();   // from the notes that have settled
     void updateAccessibleTitle();   // what VoiceOver reads: the key, or the chord
 
     void showScaleMenu();
@@ -88,7 +94,8 @@ private:
     ScaleViewProcessor& processor;
     juce::String face;   // picked once, in the constructor
 
-    std::pair<juce::uint64, juce::uint64> lastHeldMask { 0, 0 };
+    ScaleViewProcessor::HeldMask lastHeldMask { 0, 0 };
+    scaleview::ChordSettle settle;
     std::array<bool, 12> heldClasses {};   // which circles to ring
     juce::String chordLabel;               // empty when nothing is held
 
